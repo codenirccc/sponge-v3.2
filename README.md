@@ -56,3 +56,7 @@ bool open(const uint8_t* key, const uint8_t* nonce,
 | AES-128-GCM, AES-NI | 4,098 MiB/s |
 
 Self-test: `PASS`.
+
+## Comparison
+
+Full throughput, security-dial, and brute-force comparison against AES-GCM and earlier sponge builds: [COMPARE.md](COMPARE.md).
