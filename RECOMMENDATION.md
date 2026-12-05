@@ -1,26 +1,29 @@
 # Recommendation
 
-Use **sponge-v3.2** as the default build.
+Use **sponge-v3.2** as the default custom build.
 
 | Build | Status | Why |
 |---|---|---|
-| sponge-v3.2 | **Recommended** | 11,998 MiB/s, 8192-bit dial, 1024-byte key, 1024-byte tag, AVX2, self-test `PASS`. |
-| sponge-v3.3 | Special case | OTP-grade secrecy plus a 512-bit tag. Use when four one-time pads of at least message length are available. Throughput 272.0 MiB/s. |
+| sponge-v3.2 | **Recommended** | Patched permutation, API bounds checks, 8192-bit capacity dial, 1024-byte key, 1024-byte tag, self-test `PASS`, 2,596.9 MiB/s. |
+| sponge-v3.3 | Special case | Strict OTP mode plus authenticated mode with separate MAC key and pad commitment. Use when four one-time pads of 253,956 bytes are available. Throughput 125.5 MiB/s authenticated. |
 | sponge-v3.1 | Unreleased | 10-round v3 research build. 46.6 MiB/s. |
 | sponge-v4 | Unreleased | 48-stage lightweight research build. 120.1 MiB/s. |
 | v2 TLS | Removed | History only. |
 
 ## Why v3.2
 
-- Highest measured throughput in the repository: **11,998 MiB/s**.
-- Security dial: **8192 bits**, above AES-256-GCM's 256-bit dial.
-- Single AVX2 add round per 2048-byte block: small, fast, no heap, no bigint.
+- Patched permutation: AVX2 add, 32-bit multiply, rotation, cross-lane XOR, Riemann zeta constants.
+- Bounds checks reject null pointers and malformed lengths before any sponge operation.
+- Capacity dial: **8192 bits**, above AES-256-GCM's 256-bit dial.
 - Seven-stage decrypt path with constant-time tag verification.
-- Self-test and benchmark both verified on Intel Core i5-9400F @ 2.90 GHz.
+- Throughput after patch: **2,596.9 MiB/s**, self-test `PASS`.
+- AES-256-GCM measured 3,329 MiB/s here and remains faster on this CPU.
 
 ## When to pick v3.3
 
-Pick `sponge_v33.cpp` when the one-time-pad conditions are genuinely available: four independent random pads, each at least as long as the message, used once, then destroyed. It adds integrity, nonce binding, AAD binding, and four-way key compromise tolerance on top of OTP-grade confidentiality.
+Pick `sponge_v33.cpp` for strict one-time-pad confidentiality. `otp_seal` / `otp_open` publish no tag.
+Authenticated mode adds a separate 32-byte MAC key and a one-way pad commitment so the tag does not publish pad bytes.
+Each pad is 253,956 bytes; longer messages are rejected.
 
 ## Build
 

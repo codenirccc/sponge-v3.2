@@ -1,8 +1,8 @@
 # sponge-v3.2
 
-AVX2 software AEAD with an 8192-bit security dial.
+AVX2 software AEAD with an 8192-bit capacity dial.
 
-**Recommendation:** use `sponge-v3.2`. It is the fastest measured build at 11,998 MiB/s, carries the 8192-bit dial, and passes self-test.
+**Recommendation:** use `sponge-v3.2`. It is the patched build with nonlinear mixing, cross-lane diffusion, API bounds checks, and self-test `PASS`.
 
 ## Build
 
@@ -21,7 +21,7 @@ Requires AVX2. Verified on Intel Core i5-9400F @ 2.90 GHz.
 
 ## v3.3 multi-key OTP stack
 
-`sponge_v33.cpp` adds four independent one-time pads and a 512-bit sponge tag. Effective combined dial: 8,126,578.3 bits, giving 10^2446324.33 years at 10^12 candidates/s.
+`sponge_v33.cpp` adds four independent one-time pads, a separate 32-byte MAC key, and a 512-bit sponge tag. Effective combined pad dial: 8,126,578 bits, giving 10^2446324.24 years at 10^12 candidates/s. Strict OTP mode is available without a tag.
 
 ```bash
 g++ -O3 -march=native -mavx2 -std=c++17 -Wall -Wextra -Wpedantic sponge_v33.cpp -o sponge_v33.exe -lbcrypt
@@ -29,7 +29,7 @@ g++ -O3 -march=native -mavx2 -std=c++17 -Wall -Wextra -Wpedantic sponge_v33.cpp 
 ./sponge_v33.exe --try    # seal/open "hi bob"
 ```
 
-Windows only for `BCryptGenRandom`. Each pad must be at least as long as the message and used once.
+Windows only for `BCryptGenRandom`. Each pad is 253,956 bytes; messages longer than that are rejected. Pads are one-time. Authenticated mode uses an independent MAC key and a one-way pad commitment, so the published tag does not reveal pad bytes directly.
 
 ## Parameters
 
@@ -42,13 +42,13 @@ Windows only for `BCryptGenRandom`. Each pad must be at least as long as the mes
 | Rate | 2048 bytes |
 | Capacity | 4096 bytes (32768 bits) |
 | Security target | 8192 bits |
-| Permutation | 1 AVX2 add round + domain constants |
+| Permutation | AVX2 add, 32-bit multiply, rotate, cross-lane XOR, RH constants |
 | Decrypt path | 7 stages, `s1`..`s7` |
 
 ## API
 
 ```cpp
-void seal(const uint8_t* key, const uint8_t* nonce,
+bool seal(const uint8_t* key, const uint8_t* nonce,
           const uint8_t* aad, size_t aad_len,
           const uint8_t* pt, uint8_t* ct, size_t msg_len,
           uint8_t* tag);
@@ -65,8 +65,8 @@ bool open(const uint8_t* key, const uint8_t* nonce,
 
 | Primitive | Throughput |
 |---|---:|
-| sponge-v3.2 | 11,998 MiB/s |
-| sponge-v3.3, 4-key OTP stack | 272.0 MiB/s |
+| sponge-v3.2, patched | 2,596.9 MiB/s |
+| sponge-v3.3, 4-key OTP stack, patched | 125.5 MiB/s |
 | AES-256-GCM, AES-NI | 3,329 MiB/s |
 | AES-128-GCM, AES-NI | 4,098 MiB/s |
 
@@ -77,6 +77,8 @@ Self-test: `PASS`.
 Full throughput, security-dial, and brute-force comparison against AES-GCM and earlier sponge builds: [COMPARE.md](COMPARE.md).
 
 Why v3.2 is the recommended build: [RECOMMENDATION.md](RECOMMENDATION.md).
+
+Bug and vulnerability fixes: [PATCH_NOTES.md](PATCH_NOTES.md).
 
 Construction notes: [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
 
