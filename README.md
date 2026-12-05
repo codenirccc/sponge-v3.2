@@ -2,6 +2,8 @@
 
 AVX2 software AEAD with an 8192-bit security dial.
 
+**Recommendation:** use `sponge-v3.2`. It is the fastest measured build at 11,998 MiB/s, carries the 8192-bit dial, and passes self-test.
+
 ## Build
 
 ```bash
@@ -73,6 +75,8 @@ Self-test: `PASS`.
 ## Comparison
 
 Full throughput, security-dial, and brute-force comparison against AES-GCM and earlier sponge builds: [COMPARE.md](COMPARE.md).
+
+Why v3.2 is the recommended build: [RECOMMENDATION.md](RECOMMENDATION.md).
 
 Construction notes: [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
 

@@ -4,6 +4,8 @@ All throughput measured on Intel Core i5-9400F @ 2.90 GHz.
 AES-GCM measured with hardware AES-NI via Python `cryptography` 50.0.2.
 Brute-force times assume 10^12 candidates/s unless noted.
 
+**Recommendation:** use **sponge-v3.2**. Full rationale: [RECOMMENDATION.md](RECOMMENDATION.md).
+
 ## sponge builds vs AES
 
 | Build | Throughput | Security dial | Brute-force time | vs AES-256-GCM |
