@@ -10,8 +10,8 @@ Brute-force times assume 10^12 candidates/s unless noted.
 |---|---:|---:|---:|---:|
 | v2 TLS, removed | 249.0 MiB/s | 128-bit advertised | 1.08 × 10^19 yr | 0.075× |
 | v3 | 51.0 MiB/s | 256-bit | 3.67 × 10^57 yr | 0.015× |
-| v3.1, 10 rounds | 46.6 MiB/s | 256-bit | 3.67 × 10^57 yr | 0.014× |
-| v4, 48 stages | 120.1 MiB/s | 128-bit | 1.08 × 10^19 yr | 0.036× |
+| v3.1, 10 rounds, unreleased | 46.6 MiB/s | 256-bit | 3.67 × 10^57 yr | 0.014× |
+| v4, 48 stages, unreleased | 120.1 MiB/s | 128-bit | 1.08 × 10^19 yr | 0.036× |
 | v3.2 | 11,998 MiB/s | 8192-bit | 10^2446.54 yr | 3.60× |
 | v3.3, 4-key OTP stack | 272.0 MiB/s | 8,126,578.3-bit effective dial + 512-bit MAC | 10^2446324.33 yr at 10^12/s | 0.082× |
 | AES-128-GCM | 4,098 MiB/s | 128-bit | 1.08 × 10^19 yr | 1.23× |
@@ -24,15 +24,17 @@ Brute-force times assume 10^12 candidates/s unless noted.
 | 1 | One-Time Pad | Information-theoretic cipher | Key length equals message length, used once | No finite time | Perfect secrecy when implemented correctly; every plaintext remains equally possible. |
 | 2 | sponge-v3.3 | Multi-key OTP stack + AEAD | 8,126,578.3-bit effective dial; 4 masked one-time pads, each >= message-length; 512-bit sponge tag | 10^2446324.33 yr | OTP-grade secrecy plus integrity, nonce binding, AAD, and four-way key compromise tolerance. |
 | 3 | sponge-v3.2 | Computational AEAD | 2^8192 | 10^2446.54 yr | 1024-byte key, 1024-byte tag, 16384-bit sponge capacity. |
-| 4 | AES-256-GCM | Computational AEAD | 2^256 | 3.67 × 10^57 yr | Hardware AES-NI; 256-bit security target. |
-| 5 | AES-128-GCM | Computational AEAD | 2^128 | 1.08 × 10^19 yr | Hardware AES-NI; 128-bit security target. |
-| 6 | Enigma | Historical rotor machine | ~1.59 × 10^20 settings | ~5.0 yr | Broken through structure and cryptanalysis, not raw search. |
-| 7 | Vigenère, 20-letter key | Classical polyalphabetic | 26^20 = 1.99 × 10^28 | 6.32 × 10^8 yr | Broken by frequency methods once key length is found. |
-| 8 | Vigenère, 10-letter key | Classical polyalphabetic | 26^10 = 1.41 × 10^14 | ~141 s | Unbreakable reputation lasted roughly 300 years. |
-| 9 | Malbolge | Programming language | No cipher keyspace | N/A | Designed to be nearly impossible to understand or reverse. |
-| 10 | Beale Ciphers | Unsolved cryptograms | Unknown system | N/A | Three cryptograms; one solved, two remain unsolved after 130+ years. |
-| 11 | Rongorongo | Undeciphered script | Unknown system | N/A | No confirmed decipherment; may not be a cipher in the strict sense. |
-| 12 | Dorabella Cipher | Unsolved personal cipher | Unknown system | N/A | Created by Edward Elgar; unsolved for over a century. |
+| 4 | sponge-v3.1, unreleased | Computational AEAD | 2^256 | 3.67 × 10^57 yr | 10-round v3; source in `unreleased/sponge_v31.cpp`. |
+| 5 | AES-256-GCM | Computational AEAD | 2^256 | 3.67 × 10^57 yr | Hardware AES-NI; 256-bit security target. |
+| 6 | AES-128-GCM | Computational AEAD | 2^128 | 1.08 × 10^19 yr | Hardware AES-NI; 128-bit security target. |
+| 7 | sponge-v4, unreleased | Lightweight AEAD, 48 stages | 2^128 capacity | 1.08 × 10^19 yr | Source in `unreleased/sponge_v4.cpp`; 48 stages are decrypt work, not entropy. |
+| 8 | Enigma | Historical rotor machine | ~1.59 × 10^20 settings | ~5.0 yr | Broken through structure and cryptanalysis, not raw search. |
+| 9 | Vigenère, 20-letter key | Classical polyalphabetic | 26^20 = 1.99 × 10^28 | 6.32 × 10^8 yr | Broken by frequency methods once key length is found. |
+| 10 | Vigenère, 10-letter key | Classical polyalphabetic | 26^10 = 1.41 × 10^14 | ~141 s | Unbreakable reputation lasted roughly 300 years. |
+| 11 | Malbolge | Programming language | No cipher keyspace | N/A | Designed to be nearly impossible to understand or reverse. |
+| 12 | Beale Ciphers | Unsolved cryptograms | Unknown system | N/A | Three cryptograms; one solved, two remain unsolved after 130+ years. |
+| 13 | Rongorongo | Undeciphered script | Unknown system | N/A | No confirmed decipherment; may not be a cipher in the strict sense. |
+| 14 | Dorabella Cipher | Unsolved personal cipher | Unknown system | N/A | Created by Edward Elgar; unsolved for over a century. |
 
 ## v3.3 construction
 
@@ -52,4 +54,5 @@ Brute-force times assume 10^12 candidates/s unless noted.
 - v2 is listed for history only; its rate/state math left no capacity margin.
 - v3.1 changed rounds from 8 to 10; the brute-force exponent stayed at 256-bit.
 - v4's 48 stages are decrypt work, not extra entropy; its dial follows the 128-bit capacity.
+- Unreleased builds v3.1 and v4 now appear in both tables; sources live in `unreleased/`.
 - Reference context for historical entries: splicedonline.com, historysnob.com, NewsBreak.
