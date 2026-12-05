@@ -17,6 +17,18 @@ Requires AVX2. Verified on Intel Core i5-9400F @ 2.90 GHz.
 ./sponge_v32.exe --try    # seal/open "hi bob"
 ```
 
+## v3.3 multi-key OTP stack
+
+`sponge_v33.cpp` adds four independent one-time pads and a 512-bit sponge tag.
+
+```bash
+g++ -O3 -march=native -mavx2 -std=c++17 -Wall -Wextra -Wpedantic sponge_v33.cpp -o sponge_v33.exe -lbcrypt
+./sponge_v33.exe          # self-test + benchmark
+./sponge_v33.exe --try    # seal/open "hi bob"
+```
+
+Windows only for `BCryptGenRandom`. Each pad must be at least as long as the message and used once.
+
 ## Parameters
 
 | Field | Value |
@@ -52,6 +64,7 @@ bool open(const uint8_t* key, const uint8_t* nonce,
 | Primitive | Throughput |
 |---|---:|
 | sponge-v3.2 | 11,998 MiB/s |
+| sponge-v3.3, 4-key OTP stack | 354.2 MiB/s |
 | AES-256-GCM, AES-NI | 3,329 MiB/s |
 | AES-128-GCM, AES-NI | 4,098 MiB/s |
 
