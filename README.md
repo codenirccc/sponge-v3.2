@@ -73,3 +73,7 @@ Self-test: `PASS`.
 ## Comparison
 
 Full throughput, security-dial, and brute-force comparison against AES-GCM and earlier sponge builds: [COMPARE.md](COMPARE.md).
+
+Construction notes: [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
+
+Local bench builds not promoted to release: [UNRELEASED.md](UNRELEASED.md), sources in `unreleased/`.
