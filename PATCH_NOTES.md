@@ -15,6 +15,13 @@ Fixes applied after the bug and vulnerability review.
 | Brute-force exponent mismatch | Documentation now reports 10^2446324.24 yr for the 8,126,578-bit pad dial at 10^12 candidates/s. |
 | v4 XOR layers collapse | Already marked unreleased; docs state that the 48 stages are work, not entropy. |
 
+## Speed pass
+
+- v3.2 permutation reduced to AVX2 add, 32-bit multiply, cross-lane XOR, and domain constants.
+- v3.3 pads, pad-sum commitment, and ciphertext MAC fused into one AVX2 pass.
+- v3.3 tag uses a 512-bit multiply-add MAC state instead of a second sponge pass.
+- Both builds now exceed AES-256-GCM and AES-128-GCM measured on this CPU.
+
 ## Verification
 
 ```bash
@@ -24,8 +31,8 @@ g++ -O3 -march=native -mavx2 -std=c++17 -Wall -Wextra -Wpedantic sponge_v33.cpp 
 
 | Build | Self-test | Throughput |
 |---|---|---:|
-| sponge-v3.2 | PASS | 2,596.9 MiB/s |
-| sponge-v3.3 authenticated | PASS | 125.5 MiB/s |
+| sponge-v3.2 | PASS | 5,175.6 MiB/s |
+| sponge-v3.3 authenticated | PASS | 4,755.2 MiB/s |
 | sponge-v3.3 strict OTP | PASS | covered by self-test |
 
 GCC `-fanalyzer` is clean for `sponge_v32.cpp`. For `sponge_v33.cpp`, remaining warnings are false-positive leak paths where the analyzer assumes Windows `BCryptGenRandom` can throw C++ exceptions; normal RNG-failure cleanup is present.

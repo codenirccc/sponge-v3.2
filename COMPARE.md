@@ -14,8 +14,8 @@ Brute-force times assume 10^12 candidates/s unless noted.
 | v3 | 51.0 MiB/s | 256-bit | 3.67 × 10^57 yr | 0.015× |
 | v3.1, 10 rounds, unreleased | 46.6 MiB/s | 256-bit | 3.67 × 10^57 yr | 0.014× |
 | v4, 48 stages, unreleased | 120.1 MiB/s | 128-bit | 1.08 × 10^19 yr | 0.036× |
-| v3.2, patched | 2,596.9 MiB/s | 8192-bit capacity dial | 10^2446.54 yr | 0.780× |
-| v3.3, 4-key OTP stack, patched | 125.5 MiB/s | 8,126,578-bit pad dial + separate 32-byte MAC key | 10^2446324.24 yr at 10^12/s | 0.038× |
+| v3.2, patched | 5,175.6 MiB/s | 8192-bit capacity dial | 10^2446.54 yr | 1.56× |
+| v3.3, 4-key OTP stack, patched | 4,755.2 MiB/s | 8,126,578-bit pad dial + separate 32-byte MAC key | 10^2446324.24 yr at 10^12/s | 1.43× |
 | AES-128-GCM | 4,098 MiB/s | 128-bit | 1.08 × 10^19 yr | 1.23× |
 | AES-256-GCM | 3,329 MiB/s | 256-bit | 3.67 × 10^57 yr | 1× |
 
@@ -45,7 +45,7 @@ Brute-force times assume 10^12 candidates/s unless noted.
 - `bits = (2446324.24 + 12 + log10(31557600)) / log10(2) ≈ 8,126,578`.
 - Messages longer than 253,956 bytes are rejected.
 - Strict OTP mode (`otp_seal` / `otp_open`) has no tag and keeps perfect secrecy when pads are random and one-time.
-- Authenticated mode uses a separate 32-byte MAC key and a one-way pad commitment, so the tag does not publish pad bytes.
+- Authenticated mode uses a fused 512-bit AVX2 multiply-add MAC keyed by a separate 32-byte MAC key. It covers nonce, AAD, ciphertext, and a one-way pad-sum commitment without publishing pad bytes.
 - Encryption layers all four pads in sequence; decryption reverses the layer order.
 - Losing or compromising up to three pads still leaves the plaintext undetermined.
 

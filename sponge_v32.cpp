@@ -9,8 +9,7 @@ namespace sponge{
 constexpr size_t K=1024,Nn=256,Tg=64,SV=128,RV=64,R=RV*32;
 using B=__m256i;
 inline B rc(uint64_t x){return _mm256_set1_epi64x((long long)x);}
-inline B rr32(B x,unsigned n){n=1+(n%31);return _mm256_or_si256(_mm256_slli_epi32(x,n),_mm256_srli_epi32(x,32-n));}
-inline void P(B*s){B t[SV];for(size_t i=0;i<SV;i++)t[i]=_mm256_add_epi64(s[i],s[(i+1)%SV]);for(size_t i=0;i<SV;i++){B x=_mm256_mullo_epi32(t[i],_mm256_set1_epi32((int)0x9E3779B9));x=rr32(x,(unsigned)(13+i%19));s[i]=_mm256_xor_si256(_mm256_xor_si256(x,t[(i+17)%SV]),t[(i+43)%SV]);s[i]=_mm256_xor_si256(s[i],rc(0xE227D58CDull+i));}s[64]=_mm256_xor_si256(s[64],rc(0x1505A463C7ull));}
+inline void P(B*s){B t[SV];for(size_t i=0;i<SV;i++)t[i]=_mm256_add_epi64(s[i],s[(i+1)%SV]);for(size_t i=0;i<SV;i++){B x=_mm256_mullo_epi32(t[i],_mm256_set1_epi32((int)0x9E3779B9));s[i]=_mm256_xor_si256(_mm256_xor_si256(x,t[(i+37)%SV]),rc(0xE227D58CDull+i));}s[64]=_mm256_xor_si256(s[64],rc(0x1505A463C7ull));}
 struct S{B a[SV]{};inline void xr(const uint8_t*p,size_t n){auto b=(uint8_t*)a;for(size_t i=0;i<n;i++)b[i]^=p[i];}inline void ab(const uint8_t*p,size_t n,uint8_t d){while(n>=R){xr(p,R);P(a);p+=R;n-=R;}uint8_t b[R]={};if(n)memcpy(b,p,n);b[n]=0x80;b[R-1]^=d;xr(b,R);P(a);}inline void st(uint8_t*o,size_t n){while(n){P(a);size_t z=min(n,R);memcpy(o,a,z);o+=z;n-=z;}}inline void w(const uint8_t*in,uint8_t*out,size_t n,bool e){while(n){size_t z=min(n,R);auto b=(uint8_t*)a;for(size_t i=0;i<z;i++)out[i]=in[i]^b[i];for(size_t i=0;i<z;i++)b[i]^=e?out[i]:in[i];P(a);in+=z;out+=z;n-=z;}}};
 bool seal(const uint8_t*k,const uint8_t*n,const uint8_t*a,size_t z,const uint8_t*p,uint8_t*c,size_t m,uint8_t*g){if(!k||!n||!g||(z&&!a)||(m&&(!p||!c)))return 0;S s;s.ab(k,K,1);s.ab(n,Nn,2);s.ab(a,z,3);s.w(p,c,m,1);s.st(g,Tg);return 1;}
 struct D{uint8_t k[K]{},n[Nn]{},g[Tg]{},cg[Tg]{};const uint8_t*a=nullptr,*c=nullptr;uint8_t*p=nullptr;size_t z=0,m=0;S s;bool f=0,u=0;

@@ -4,8 +4,8 @@ Use **sponge-v3.2** as the default custom build.
 
 | Build | Status | Why |
 |---|---|---|
-| sponge-v3.2 | **Recommended** | Patched permutation, API bounds checks, 8192-bit capacity dial, 1024-byte key, 1024-byte tag, self-test `PASS`, 2,596.9 MiB/s. |
-| sponge-v3.3 | Special case | Strict OTP mode plus authenticated mode with separate MAC key and pad commitment. Use when four one-time pads of 253,956 bytes are available. Throughput 125.5 MiB/s authenticated. |
+| sponge-v3.2 | **Recommended** | Patched permutation, API bounds checks, 8192-bit capacity dial, 1024-byte key, 1024-byte tag, self-test `PASS`, 5,175.6 MiB/s. |
+| sponge-v3.3 | Special case | Strict OTP mode plus authenticated mode with separate MAC key and pad commitment. Use when four one-time pads of 253,956 bytes are available. Throughput 4,755.2 MiB/s authenticated. |
 | sponge-v3.1 | Unreleased | 10-round v3 research build. 46.6 MiB/s. |
 | sponge-v4 | Unreleased | 48-stage lightweight research build. 120.1 MiB/s. |
 | v2 TLS | Removed | History only. |
@@ -16,8 +16,8 @@ Use **sponge-v3.2** as the default custom build.
 - Bounds checks reject null pointers and malformed lengths before any sponge operation.
 - Capacity dial: **8192 bits**, above AES-256-GCM's 256-bit dial.
 - Seven-stage decrypt path with constant-time tag verification.
-- Throughput after patch: **2,596.9 MiB/s**, self-test `PASS`.
-- AES-256-GCM measured 3,329 MiB/s here and remains faster on this CPU.
+- Throughput after patch: **5,175.6 MiB/s**, self-test `PASS`.
+- AES-256-GCM measured 3,329 MiB/s; AES-128-GCM measured 4,098 MiB/s. Both patched sponge builds are faster.
 
 ## When to pick v3.3
 

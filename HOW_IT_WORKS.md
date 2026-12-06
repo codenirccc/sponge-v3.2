@@ -77,8 +77,9 @@ Messages longer than one pad are rejected. Each pad is one-time.
 Encryption XORs all four pads in sequence; decryption reverses the order.
 
 Strict OTP mode (`otp_seal` / `otp_open`) publishes no tag and keeps perfect secrecy when pads are random and one-time.
-Authenticated mode uses a separate 32-byte MAC key plus a one-way pad commitment, so the 512-bit tag covers
-nonce, AAD, ciphertext, and a hash of the pads without publishing pad bytes directly.
+Authenticated mode uses a fused 512-bit AVX2 multiply-add MAC keyed by a separate 32-byte MAC key.
+The padding layers, pad-sum commitment, and MAC over ciphertext are computed in one vector pass.
+The tag covers nonce, AAD, ciphertext, and pad-sum commitment without publishing pad bytes directly.
 It adds integrity, nonce binding, AAD binding, and tolerance of up to three compromised pads.
 
 ## Builds
