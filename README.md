@@ -27,6 +27,7 @@ Requires AVX2. Verified on Intel Core i5-9400F @ 2.90 GHz.
 g++ -O3 -march=native -mavx2 -std=c++17 -Wall -Wextra -Wpedantic sponge_v33.cpp -o sponge_v33.exe -lbcrypt
 ./sponge_v33.exe          # self-test + benchmark
 ./sponge_v33.exe --try    # seal/open "hi bob"
+./sponge_v33.exe --msg "YOU CRACKED IT!"
 ```
 
 Windows only for `BCryptGenRandom`. Each pad is 253,956 bytes; messages longer than that are rejected. Pads are one-time. Authenticated mode uses an independent MAC key and a one-way pad commitment, so the published tag does not reveal pad bytes directly.
